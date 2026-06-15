@@ -1,0 +1,19 @@
+[Unit]
+Description=MondialBot - World Cup Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/mondialbot
+ExecStart=/home/pi/mondialbot/venv/bin/python main.py
+Restart=always
+RestartSec=30
+EnvironmentFile=/home/pi/mondialbot/.env
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mondialbot
+
+[Install]
+WantedBy=multi-user.target
