@@ -1,0 +1,56 @@
+# mondialbot configuration.
+# Copy this file to config.yaml and edit it. Secrets can be injected from the
+# environment with ${VAR} syntax so they stay out of version control.
+
+home_assistant:
+  base_url: "http://homeassistant.local:8123"
+  # Create a long-lived access token in HA: Profile -> Security -> Long-lived tokens.
+  token: "${HA_TOKEN}"
+  verify_ssl: true
+
+vehicle:
+  # "mock" works with no car/credentials (great for trying it out).
+  # "cloud" is the (unofficial) BYD cloud skeleton - see the README.
+  adapter: "mock"
+  vehicle_id: "byd"
+  name: "BYD"
+  options:
+    # Only used by the "cloud" adapter:
+    # username: "${BYD_USERNAME}"
+    # password: "${BYD_PASSWORD}"
+    # region: "eu"
+    # base_url: "https://..."   # region-specific cloud host
+
+# How often to poll the car + run automations, in seconds.
+poll_interval_seconds: 300
+
+automation:
+  # Publish the car's battery/charge/climate as Home Assistant sensors.
+  publish_to_ha: true
+
+  charging:
+    target_soc_percent: 80
+    # Read the current electricity price from this HA sensor and only charge
+    # when it is at or below max_price. Leave price_entity empty to ignore price.
+    price_entity: "sensor.electricity_price"
+    max_price: 0.15
+    # Alternatively, charge only from solar surplus (watts). Takes priority
+    # over price when set.
+    solar_surplus_entity: ""   # e.g. "sensor.solar_surplus_power"
+    # Always charge during these hours regardless of price (e.g. night tariff).
+    cheap_hours: [0, 1, 2, 3, 4, 5]
+
+  climate:
+    # Precondition the cabin before these local departure times.
+    precondition_before: ["07:30", "16:45"]
+    target_temp_c: 22
+    # Skip preconditioning if the car isn't plugged in (saves the battery).
+    require_plugged: true
+
+  presence:
+    # Entities toggled ON when the car arrives home.
+    on_arrival:
+      - "light.driveway"
+    # Entities toggled OFF when the car leaves home.
+    on_departure:
+      - "light.driveway"
